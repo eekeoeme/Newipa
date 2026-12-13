@@ -1,0 +1,23 @@
+workflows:
+  button-hell-ipa:
+    name: Button Hell (unsigned IPA)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Unpack project
+        script: |
+          mkdir -p project
+          unzip -q ButtonHell-codemagic.zip -d project
+      - name: Install Rust and XcodeGen
+        script: |
+          curl https://sh.rustup.rs -sSf | sh -s -- -y --profile minimal
+          echo "PATH=$HOME/.cargo/bin:$PATH" >> $CM_ENV
+          brew install xcodegen
+      - name: Build unsigned IPA
+        script: |
+          cd project
+          bash scripts/make-ipa.sh
+    artifacts:
+      - project/ButtonHell.ipa
